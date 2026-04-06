@@ -2,6 +2,7 @@
 #include <vector>
 #include <chrono>
 #include <random>
+#include <numeric>
 
 #include "matrix_cpu.h"
 
@@ -47,41 +48,64 @@ Matrix unflatten(const std::vector<float>& v, int N)
     return M;
 }
 
+double average(const std::vector<double>& times)
+{
+    return std::accumulate(times.begin(), times.end(), 0.0) / times.size();
+}
+
 int main()
 {
-    std::vector<int> sizes = {100, 200, 500, 1000, 2000};
+    std::vector<int> sizes = {100, 200, 400, 800, 1200, 1600, 2000};
+    const int runs = 5;
 
-    for (int N : sizes) {
+    for (int N : sizes)
+    {
         std::cout << "Matrix size: " << N << "x" << N << "\n";
 
         Matrix A = generateMatrix(N);
         Matrix B = generateMatrix(N);
 
-        // CPU
-        auto start = std::chrono::high_resolution_clock::now();
-        Matrix C_cpu = multiplyCPU(A, B);
-        auto end = std::chrono::high_resolution_clock::now();
-
-        double cpuTime = std::chrono::duration<double>(end - start).count();
-        std::cout << "CPU time: " << cpuTime << " sec\n";
-
-        // GPU
         std::vector<float> A_flat = flatten(A);
         std::vector<float> B_flat = flatten(B);
         std::vector<float> C_flat(N * N);
 
-        start = std::chrono::high_resolution_clock::now();
+        // -------- GPU warmup --------
         multiplyGPU(A_flat, B_flat, C_flat, N);
-        end = std::chrono::high_resolution_clock::now();
 
-        double gpuTime = std::chrono::duration<double>(end - start).count();
-        std::cout << "GPU time: " << gpuTime << " sec\n";
+        std::vector<double> cpuTimes;
+        std::vector<double> gpuTimes;
+
+        Matrix C_cpu;
+
+        for (int i = 0; i < runs; ++i)
+        {
+            // CPU
+            auto start = std::chrono::high_resolution_clock::now();
+            C_cpu = multiplyCPU(A, B);
+            auto end = std::chrono::high_resolution_clock::now();
+
+            cpuTimes.push_back(
+                std::chrono::duration<double>(end - start).count());
+
+            // GPU
+            start = std::chrono::high_resolution_clock::now();
+            multiplyGPU(A_flat, B_flat, C_flat, N);
+            end = std::chrono::high_resolution_clock::now();
+
+            gpuTimes.push_back(
+                std::chrono::duration<double>(end - start).count());
+        }
+
+        double cpuTime = average(cpuTimes);
+        double gpuTime = average(gpuTimes);
 
         Matrix C_gpu = unflatten(C_flat, N);
 
         bool ok = compareMatrices(C_cpu, C_gpu);
-        std::cout << "Correctness: " << (ok ? "OK" : "FAILED") << "\n";
 
+        std::cout << "CPU avg time: " << cpuTime << " sec\n";
+        std::cout << "GPU avg time: " << gpuTime << " sec\n";
+        std::cout << "Correctness: " << (ok ? "OK" : "FAILED") << "\n";
         std::cout << "Speedup: " << cpuTime / gpuTime << "x\n\n";
     }
 }

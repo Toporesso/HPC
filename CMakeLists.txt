@@ -7,3 +7,4 @@ set(CMAKE_CUDA_STANDARD 17)
 enable_language(CUDA)
 
 add_subdirectory(matmul)
+add_subdirectory(vectorsum)
