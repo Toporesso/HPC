@@ -8,3 +8,4 @@ enable_language(CUDA)
 
 add_subdirectory(matmul)
 add_subdirectory(vectorsum)
+add_subdirectory(salt_and_pepper)
