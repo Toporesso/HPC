@@ -91,7 +91,7 @@ int main()
             gray_noisy[y * width + x] = (p_n.Red + p_n.Green + p_n.Blue) / 3;
         }
 
-    // ================= CPU =================
+    // CPU
     auto start = std::chrono::high_resolution_clock::now();
     medianFilterCPU(gray_noisy, cpu_out, width, height);
     auto end = std::chrono::high_resolution_clock::now();
@@ -99,20 +99,20 @@ int main()
     double cpuTime =
         std::chrono::duration<double, std::milli>(end - start).count();
 
-    // ================= GPU =================
+    // GPU
     float gpuTime;
     medianFilterGPU(gray_noisy, gpu_out, width, height, gpuTime);
 
-    // ================= SPEEDUP =================
+    // speedup
     double speedup = cpuTime / gpuTime;
 
-    // ================= RMSE =================
+    // RMSE
     double rmse_noisy = computeRMSE(gray_original, gray_noisy);
     double rmse_cpu = computeRMSE(gray_original, cpu_out);
     double rmse_gpu = computeRMSE(gray_original, gpu_out);
     double rmse_cpu_gpu = computeRMSE(cpu_out, gpu_out);
 
-    // ================= OUTPUT =================
+    // output
     std::cout << "CPU time: " << cpuTime << " ms\n";
     std::cout << "GPU time: " << gpuTime << " ms\n";
     std::cout << "Speedup: " << speedup << "x\n\n";
@@ -122,7 +122,7 @@ int main()
     std::cout << "RMSE (original vs GPU): " << rmse_gpu << "\n";
     std::cout << "RMSE (CPU vs GPU): " << rmse_cpu_gpu << "\n";
 
-    // ================= SAVE CPU RESULT =================
+    // save CPU
     BMP out_cpu;
     out_cpu.SetSize(width, height);
 
@@ -137,7 +137,7 @@ int main()
 
     out_cpu.WriteToFile("../../salt_and_pepper/imgs/lena_cpu.bmp");
 
-    // ================= SAVE GPU RESULT =================
+    // save GPU
     BMP out_gpu;
     out_gpu.SetSize(width, height);
 
