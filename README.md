@@ -7,6 +7,7 @@
 | 0   | MatMul          |
 | 1   | VectorSUM       |
 | 2   | salt_and_pepper |
+| 3   | bilateral       |
 
 ## Конфигурация
 
